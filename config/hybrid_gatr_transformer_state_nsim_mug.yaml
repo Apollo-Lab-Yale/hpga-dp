@@ -1,0 +1,119 @@
+random_seed: 42
+num_training_epochs: 500
+
+backbone: "hybrid_transformer"
+modality: "state"
+training_method: "nsim"
+env_name: "mug"
+
+dataset:
+  path: "dataset/mimicgen_datasets/mug_cleanup/demo_src_mug_cleanup_task_D0/demo.hdf5"
+  state_key: "obs"
+  action_key: "actions"
+
+policy:
+  obs_horizon: 2
+  pred_horizon: 16
+  action_horizon: 8
+  sae_hidden_mv_channels: 96
+  sae_in_s_channels: null
+  sae_out_s_channels: null
+  sae_hidden_s_channels: 32
+  sae_num_blocks: 8
+  noise_pred_net_n_layer: 8
+  noise_pred_net_n_head: 4
+  noise_pred_net_n_emb: 512
+  noise_pred_net_p_drop_emb: 0.0
+  noise_pred_net_p_drop_attn: 0.01
+  noise_pred_net_causal_attn: True
+  noise_pred_net_time_as_cond: True
+  noise_pred_net_n_cond_layers: 0
+  noise_scheduler_type: "DDPM" 
+  noise_scheduler_prediction_type: "epsilon"
+  num_training_diffusion_iters: 100
+  num_inference_diffusion_iters: 100
+  last_n_percentage_of_denoising_steps_for_action_decoder: 0.1
+
+optimizer:
+  lr: 1e-4
+  weight_decay: 1e-6
+  clip_grad_max_norm: 0.5
+
+lr_scheduler:
+  type: "cosine"
+  num_warmup_steps: 1000
+
+dataloader:
+  batch_size: 256
+  shuffle: True
+  num_workers: 16
+  pin_memory: True
+  persistent_workers: True
+  prefetch_factor: 3
+
+use_eval: True
+eval_and_save_every_n_epochs: 10
+num_eval_rollouts: 5
+max_num_steps_per_eval_rollout: 500
+
+state_mapping_for_embed:
+  - indices: [0, 1, 2]
+    type: PGAEmbedding.POINT
+  - indices: [3, 4, 5, 6]
+    type: PGAEmbedding.ROTATION
+  - indices: [7]
+    type: PGAEmbedding.SCALAR
+  - indices: [8]
+    type: PGAEmbedding.SCALAR
+  - indices: [9]
+    type: PGAEmbedding.SCALAR
+  - indices: [10]
+    type: PGAEmbedding.SCALAR
+  - indices: [11, 12, 13]
+    type: PGAEmbedding.POINT
+  - indices: [14, 15, 16, 17]
+    type: PGAEmbedding.ROTATION
+  - indices: [18, 19, 20]
+    type: PGAEmbedding.POINT
+  - indices: [21, 22, 23, 24]
+    type: PGAEmbedding.ROTATION
+
+state_mapping_for_extract:
+  - index: 0
+    type: PGAEmbedding.POINT
+  - index: 1
+    type: PGAEmbedding.ROTATION
+  - index: 2
+    type: PGAEmbedding.SCALAR
+  - index: 3
+    type: PGAEmbedding.SCALAR
+  - index: 4
+    type: PGAEmbedding.SCALAR
+  - index: 5
+    type: PGAEmbedding.SCALAR
+  - index: 6
+    type: PGAEmbedding.POINT
+  - index: 7
+    type: PGAEmbedding.ROTATION
+  - index: 8
+    type: PGAEmbedding.POINT
+  - index: 9
+    type: PGAEmbedding.ROTATION
+
+action_mapping_for_extract:
+  - index: 0
+    type: PGAEmbedding.POINT
+  - index: 1
+    type: PGAEmbedding.ROTATION
+  - index: 2
+    type: PGAEmbedding.SCALAR
+
+action_mapping_for_embed:
+  - indices: [0, 1, 2]
+    type: PGAEmbedding.POINT
+  - indices: [3, 4, 5, 6]
+    type: PGAEmbedding.ROTATION
+  - indices: [7]
+    type: PGAEmbedding.SCALAR
+
+training_session_name: ${backbone}_${modality}_${training_method}_${env_name}_${now:%Y.%m.%d-%H.%M.%S}_${last_n_percentage_of_denoising_steps_for_action_decoder}
